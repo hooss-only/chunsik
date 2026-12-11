@@ -1,0 +1,101 @@
+package discord
+
+import (
+	"fmt"
+	"log"
+
+	"github.com/bwmarrin/discordgo"
+)
+
+func (bot *Bot) handleInteraction(s *discordgo.Session, i *discordgo.InteractionCreate) {
+	if i.Type != discordgo.InteractionApplicationCommand {
+		return
+	}
+
+	switch i.ApplicationCommandData().Name {
+	case "weather":
+		bot.handleWeather(s, i);
+	}
+}
+
+func (bot *Bot) handleWeather(s *discordgo.Session, i *discordgo.InteractionCreate) {
+	fields := []*discordgo.MessageEmbedField{
+		{
+			Name: "온도",
+			Value: "..℃",
+			Inline: true,
+		},
+		{
+			Name: "습도",
+			Value: "..%",
+			Inline: true,
+		},
+		{
+			Name: "풍속",
+			Value: "..m/s",
+			Inline: true,
+		},
+	}
+
+	embeds := []*discordgo.MessageEmbed {
+		{
+			Title: "대구광역시 날씨",
+			Fields: fields,
+			Footer: &discordgo.MessageEmbedFooter{
+				Text: "기상청의 api를 활용하였습니다.",
+			},
+		},
+	}
+
+	err := s.InteractionRespond(
+		i.Interaction,
+		&discordgo.InteractionResponse{
+			Type: discordgo.InteractionResponseChannelMessageWithSource,
+			Data: &discordgo.InteractionResponseData{
+				Embeds: embeds,
+			},
+		},
+	)
+
+	if err != nil {
+		log.Println(err)
+		return
+	}
+
+	weather, err := bot.dependencies.WeatherClient.GetCurrent()
+	if err != nil {
+		log.Println(err)
+		return
+	}
+
+	fields = []*discordgo.MessageEmbedField{
+		{
+			Name: "온도",
+			Value: fmt.Sprintf("%.1f℃", weather.Temperature),
+			Inline: true,
+		},
+		{
+			Name: "습도",
+			Value: fmt.Sprintf("%.1f%%", weather.Humadity),
+			Inline: true,
+		},
+		{
+			Name: "풍속",
+			Value: fmt.Sprintf("%.1fm/s", weather.WindSpeed),
+			Inline: true,
+		},
+	}
+	embeds[0].Fields = fields
+
+	_, err = s.InteractionResponseEdit(
+		i.Interaction,
+		&discordgo.WebhookEdit{
+			Embeds: &embeds,
+		},
+	)
+
+	if err != nil {
+		log.Println(err)
+		return
+	}
+}
