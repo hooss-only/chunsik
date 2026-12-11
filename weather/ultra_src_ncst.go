@@ -73,26 +73,40 @@ func (c *Client) GetCurrent() (Weather, error) {
 
 	for _, item := range result.Response.Body.Items.Item {
 		switch item.Category {
-			case "T1H":
-				value, err := strconv.ParseFloat(item.ObsrValue, 64)
-				if err != nil {
-					return Weather{}, nil
-				}
-				weather.Temperature = value
+		case "T1H":
+			value, err := strconv.ParseFloat(item.ObsrValue, 64)
+			if err != nil {
+				return Weather{}, nil
+			}
+			weather.Temperature = value
 
-			case "REH":
-				value, err := strconv.ParseFloat(item.ObsrValue, 64)
-				if err != nil {
-					return Weather{}, nil
-				}
-				weather.Humadity = value
+		case "REH":
+			value, err := strconv.ParseFloat(item.ObsrValue, 64)
+			if err != nil {
+				return Weather{}, nil
+			}
+			weather.Humadity = value
 
-			case "WSD":
-				value, err := strconv.ParseFloat(item.ObsrValue, 64)
-				if err != nil {
-					return Weather{}, nil
-				}
-				weather.WindSpeed = value
+		case "WSD":
+			value, err := strconv.ParseFloat(item.ObsrValue, 64)
+			if err != nil {
+				return Weather{}, nil
+			}
+			weather.WindSpeed = value
+
+		case "PTY":
+			value, err := strconv.Atoi(item.ObsrValue)
+			if err != nil {
+				return Weather{}, nil
+			}
+			weather.Rain.RainType = RainType(value)
+
+		case "RN1":
+			value, err := strconv.ParseFloat(item.ObsrValue, 64)
+			if err != nil {
+				return Weather{}, nil
+			}
+			weather.Rain.Precipitation = value
 		}
 	}
 

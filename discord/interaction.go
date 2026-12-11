@@ -1,6 +1,7 @@
 package discord
 
 import (
+	"chunsik/weather"
 	"fmt"
 	"log"
 
@@ -62,7 +63,7 @@ func (bot *Bot) handleWeather(s *discordgo.Session, i *discordgo.InteractionCrea
 		return
 	}
 
-	weather, err := bot.dependencies.WeatherClient.GetCurrent()
+	weatherData, err := bot.dependencies.WeatherClient.GetCurrent()
 	if err != nil {
 		log.Println(err)
 		return
@@ -71,20 +72,32 @@ func (bot *Bot) handleWeather(s *discordgo.Session, i *discordgo.InteractionCrea
 	fields = []*discordgo.MessageEmbedField{
 		{
 			Name: "온도",
-			Value: fmt.Sprintf("%.1f℃", weather.Temperature),
+			Value: fmt.Sprintf("%.1f℃", weatherData.Temperature),
 			Inline: true,
 		},
 		{
 			Name: "습도",
-			Value: fmt.Sprintf("%.1f%%", weather.Humadity),
+			Value: fmt.Sprintf("%.1f%%", weatherData.Humadity),
 			Inline: true,
 		},
 		{
 			Name: "풍속",
-			Value: fmt.Sprintf("%.1fm/s", weather.WindSpeed),
+			Value: fmt.Sprintf("%.1fm/s", weatherData.WindSpeed),
 			Inline: true,
 		},
 	}
+
+	if weatherData.RainType != weather.RainTypeNone {
+		fields = append(fields, &discordgo.MessageEmbedField{ 
+			Name: "강수",
+			Value: fmt.Sprintf(
+				"%s %.1fmm/h", 
+				weatherData.Rain.RainType, 
+				weatherData.Rain.Precipitation,
+			),
+		})
+	}
+
 	embeds[0].Fields = fields
 
 	_, err = s.InteractionResponseEdit(
