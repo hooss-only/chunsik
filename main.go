@@ -25,7 +25,15 @@ func main() {
 	}
 	defer discord_session.Close()
 
-	bot := discord.NewBot(discord_session, weatherClient)
+	bot := discord.NewBot(
+		discord_session,
+		discord.Config {
+			GuildID: os.Getenv("GUILD_ID"),
+		},
+		discord.Dependencies {
+			WeatherClient: weatherClient,
+		},
+	)
 	
 	if err := bot.Start(); err != nil {
 		log.Fatal(err)
