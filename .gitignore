@@ -1,0 +1,8 @@
+# build
+build/
+
+# secret
+.env
+
+# os
+.DS_store
