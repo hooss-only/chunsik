@@ -1,6 +1,7 @@
 package main
 
 import (
+	"chunsik/weather"
 	"fmt"
 	"log"
 	"os"
@@ -14,6 +15,9 @@ func main() {
 	}
 
 	token := os.Getenv("TOKEN");
+
+	weatherClient := weather.NewClient(os.Getenv("KMA_KEY"))
+	_ = weatherClient
 
 	fmt.Println(token)
 }
