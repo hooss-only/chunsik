@@ -11,6 +11,12 @@
 
 ## Usage
 본 프로젝트는 공개된 디스코드봇이 제공되지 않습니다. 필요한 개인이 본 레포지토리를 fork하여 새 디스코드 봇 계정을 생성한 후 사용하셔야 합니다.
+1. `.env` 파일 내 필요한 사항들을 작성해주세요. `.env.example`을 참고해 주세요.
+
+```
+go mod download
+go run .
+```
 
 ## LICENSE: AGPL v3
 본 프로젝트는 [**AGPL v3(GNU Affero General Public License v3.0)**](./LICENSE)를 따르고 있습니다.
