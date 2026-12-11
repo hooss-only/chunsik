@@ -21,5 +21,8 @@ func TestGetCurrent(t *testing.T) {
 	if err != nil {
 		t.Fatal("failed to get current:", err)
 	}
-	_ = weather
+	
+	t.Log("Temp:", weather.Temperature)
+	t.Log("Humadity:", weather.Humadity)
+	t.Log("WindSpeed:", weather.WindSpeed)
 }

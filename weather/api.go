@@ -1,28 +1,13 @@
 package weather
 
-import (
-	"fmt"
-	"net/http"
-)
+import "time"
 
-const apiUrl = "https://apis.data.go.kr/1360000/VilageFcstInfoService_2.0"
+func getBaseNow() (string, string) {
+	now := time.Now()
+  if now.Minute() < 40 {
+    now = now.Add(-time.Hour)
+  }
 
-func (c *Client) GetCurrent() (bool, error) {
-	url := fmt.Sprintf(
-		"%s/getUltraSrtNcst?serviceKey=%s",
-		apiUrl,
-		c.apiKey,
-	)
-
-	resp, err := c.http.Get(url)
-	if err != nil {
-		return false, err
-	}
-	defer resp.Body.Close()
-
-	if resp.StatusCode != http.StatusOK {
-	
-	}
-
-	return true, nil
+	base := now.Truncate(time.Hour)
+	return base.Format("20060102"), base.Format("1504")
 }

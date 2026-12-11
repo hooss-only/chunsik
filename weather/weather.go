@@ -18,3 +18,5 @@ func NewClient(apiKey string) *Client {
 		},
 	}
 }
+
+const apiUrl = "https://apis.data.go.kr/1360000/VilageFcstInfoService_2.0"
