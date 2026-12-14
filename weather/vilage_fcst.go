@@ -9,16 +9,15 @@ import (
 	"strconv"
 )
 
-func (c *Client) GetForecast(point ForecastPoint) (Forecast, error) {
+func (c *Client) GetForecast(point ForecastPoint, base BaseTime) (Forecast, error) {
 	params := url.Values{}
 	params.Set("serviceKey", c.apiKey)
 	params.Set("dataType", "JSON")
 	params.Set("numOfRows", "12")
 	params.Set("pageNo", "1")
 	
-	baseDate, baseTime := getVilageFcstBase();
-	params.Set("base_date", baseDate)
-	params.Set("base_time", baseTime)
+	params.Set("base_date", base.Date)
+	params.Set("base_time", base.Time)
 
 	params.Set("nx", strconv.Itoa(point.Nx))
 	params.Set("ny", strconv.Itoa(point.Ny))
@@ -57,15 +56,21 @@ func (c *Client) GetForecast(point ForecastPoint) (Forecast, error) {
 	return result.getForecast()
 }
 
-func getVilageFcstBase() (string, string) {
+func getVilageFcstBase() BaseTime {
 	target := time.Now().In(kst).Add(-12 * time.Minute)
 	hour := target.Hour()
 
 	if hour < 2 {
 		yesterday := target.AddDate(0, 0, -1)
-		return yesterday.Format("20060102"), "2300"
+		return BaseTime {
+			Date: yesterday.Format("20060102"),
+			Time: "2300",
+		}
 	}
 
 	baseHour := ((hour - 2) / 3) * 3 + 2
-	return target.Format("20060102"), fmt.Sprintf("%02d00", baseHour)
+	return BaseTime {
+		Date: target.Format("20060102"), 
+		Time: fmt.Sprintf("%02d00", baseHour),
+	}
 }

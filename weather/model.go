@@ -6,6 +6,11 @@ type ForecastPoint struct {
 	Name 	string
 }
 
+type BaseTime struct {
+	Date string
+	Time string
+}
+
 type Weather struct {
 	Temperature float64
 	Humadity 		float64
