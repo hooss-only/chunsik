@@ -1,9 +1,10 @@
 package weather
 
 import (
+	"errors"
+	"fmt"
 	"strconv"
 	"time"
-	"fmt"
 )
 
 type universialResponse struct {
@@ -42,6 +43,7 @@ func getBaseNow() (string, string) {
 	return base.Format("20060102"), base.Format("1504")
 }
 
+var ErrCategoryNotFound = errors.New("category not found")
 func (r *universialResponse) getValue(category string) (string, error) {
 	for _, item := range r.Response.Body.Items.Item {
 		if item.Category == category {
@@ -51,13 +53,13 @@ func (r *universialResponse) getValue(category string) (string, error) {
 			return item.FcstValue, nil
 		}
 	}
-	return "", fmt.Errorf("Failed to get %s", category)
+	return "", fmt.Errorf("%w: %s", ErrCategoryNotFound, category)
 }
 
 func (r *universialResponse) getIntValue(category string) (int, error) {
 	value, err := r.getValue(category)
 	if err != nil {
-		return -1, nil
+		return 0, err
 	}
 	conv, err := strconv.Atoi(value)
 	if err != nil {
@@ -70,7 +72,7 @@ func (r *universialResponse) getIntValue(category string) (int, error) {
 func (r *universialResponse) getFloatValue(category string) (float64, error) {
 	value, err := r.getValue(category)
 	if err != nil {
-		return -1, nil
+		return 0, err
 	}
 	conv, err := strconv.ParseFloat(value, 64)
 	if err != nil {
@@ -91,12 +93,16 @@ func (r* universialResponse) getForecast() (Forecast, error) {
 
 	forecast.TempMax, err = r.getFloatValue("TMX")
 	if err != nil {
-		return Forecast{}, err
+		if !errors.Is(err, ErrCategoryNotFound) {
+			return Forecast{}, err
+		}
 	}
 
 	forecast.TempMin, err = r.getFloatValue("TMN")
 	if err != nil {
-		return Forecast{}, err
+		if !errors.Is(err, ErrCategoryNotFound) {
+			return Forecast{}, err
+		}
 	}
 
 	forecast.ChanceOfRain, err = r.getFloatValue("POP")
@@ -118,11 +124,12 @@ func (r *universialResponse) getWeather() (Weather, error) {
 	var err error
 
 	weather.Temperature, err = r.getFloatValue("T1H")
-	if err != nil {
+	if errors.Is(err, ErrCategoryNotFound) {
 		weather.Temperature, err = r.getFloatValue("TMP")
-		if err != nil {
-			return Weather{}, err
-		}
+	}
+
+	if err != nil {
+		return Weather{}, err
 	}
 
 	weather.Humadity, err = r.getFloatValue("REH")

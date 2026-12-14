@@ -39,7 +39,10 @@ func TestGetForecast(t *testing.T) {
 
   client := NewClient(apiKey)
 
-	forecast, err := client.GetForecast(ForecastPoint{Nx: 89, Ny: 90})
+	forecast, err := client.GetForecast(
+		ForecastPoint{Nx: 89, Ny: 90}, 
+		GetVilageFcstBaseNow(),
+	)
 	if err != nil {
 		t.Fatal("failed to get forecast:", err)
 	}
