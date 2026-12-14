@@ -28,8 +28,10 @@ type responseItem struct {
   Nx        int    `json:"nx"`
   Ny        int    `json:"ny"`
   ObsrValue string `json:"obsrValue"`
+  FcstValue string `json:"fcstValue"`
 }
 
+var kst = time.FixedZone("KST", 9*60*60)
 func getBaseNow() (string, string) {
 	now := time.Now()
   if now.Minute() < 40 {
@@ -43,7 +45,10 @@ func getBaseNow() (string, string) {
 func (r *universialResponse) getValue(category string) (string, error) {
 	for _, item := range r.Response.Body.Items.Item {
 		if item.Category == category {
-			return item.ObsrValue, nil
+			if item.ObsrValue != "" {
+				return item.ObsrValue, nil
+			}
+			return item.FcstValue, nil
 		}
 	}
 	return "", fmt.Errorf("Failed to get %s", category)
@@ -52,7 +57,7 @@ func (r *universialResponse) getValue(category string) (string, error) {
 func (r *universialResponse) getIntValue(category string) (int, error) {
 	value, err := r.getValue(category)
 	if err != nil {
-		return 0, err
+		return -1, nil
 	}
 	conv, err := strconv.Atoi(value)
 	if err != nil {
@@ -65,7 +70,7 @@ func (r *universialResponse) getIntValue(category string) (int, error) {
 func (r *universialResponse) getFloatValue(category string) (float64, error) {
 	value, err := r.getValue(category)
 	if err != nil {
-		return 0, err
+		return -1, nil
 	}
 	conv, err := strconv.ParseFloat(value, 64)
 	if err != nil {
@@ -150,7 +155,12 @@ func (r *universialResponse) getRain() (Rain, error) {
 
 	rain.Precipitation, err = r.getFloatValue("RN1")
 	if err != nil {
-		rain.Precipitation, err = r.getFloatValue("PCP")
+		prec, err := r.getValue("PCP")
+		if prec == "강수없음" {
+			rain.Precipitation = 0
+		} else {
+			rain.Precipitation, err = strconv.ParseFloat(prec, 64)
+		}
 		if err != nil {
 			return Rain{}, err
 		}

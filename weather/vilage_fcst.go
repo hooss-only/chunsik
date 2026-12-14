@@ -1,3 +1,71 @@
 package weather
 
+import (
+	"encoding/json"
+	"fmt"
+	"time"
+	"net/http"
+	"net/url"
+	"strconv"
+)
 
+func (c *Client) GetForecast(point ForecastPoint) (Forecast, error) {
+	params := url.Values{}
+	params.Set("serviceKey", c.apiKey)
+	params.Set("dataType", "JSON")
+	params.Set("numOfRows", "12")
+	params.Set("pageNo", "1")
+	
+	baseDate, baseTime := getVilageFcstBase();
+	params.Set("base_date", baseDate)
+	params.Set("base_time", baseTime)
+
+	params.Set("nx", strconv.Itoa(point.Nx))
+	params.Set("ny", strconv.Itoa(point.Ny))
+
+	url := fmt.Sprintf(
+		"%s/getVilageFcst?%s",
+		apiUrl,
+		params.Encode(),
+	)
+
+	resp, err := c.http.Get(url)
+	if err != nil {
+		return Forecast{}, err
+	}
+	defer resp.Body.Close()
+
+	if resp.StatusCode != http.StatusOK {
+		return Forecast{}, fmt.Errorf("API returned status: %s", resp.Status)
+	}
+
+	var result universialResponse
+
+	if err := json.NewDecoder(resp.Body).Decode(&result); err != nil {
+		return Forecast{}, err
+	}
+
+	if result.Response.Header.ResultCode != "00" {
+		return Forecast{}, fmt.Errorf(
+			"API Result Code: %s (%s) [%s]", 
+			result.Response.Header.ResultCode, 
+			result.Response.Header.ResultMsg,
+			url,
+		)
+	}
+	
+	return result.getForecast()
+}
+
+func getVilageFcstBase() (string, string) {
+	target := time.Now().In(kst).Add(-12 * time.Minute)
+	hour := target.Hour()
+
+	if hour < 2 {
+		yesterday := target.AddDate(0, 0, -1)
+		return yesterday.Format("20060102"), "2300"
+	}
+
+	baseHour := ((hour - 2) / 3) * 3 + 2
+	return target.Format("20060102"), fmt.Sprintf("%02d00", baseHour)
+}
