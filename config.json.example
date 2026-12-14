@@ -1,0 +1,10 @@
+{
+  "guild": "YOUR GUILD ID HERE",
+  "weather": {
+    "roles": {
+      "지역 대응 역할 1 ID": [지역 nx, 지역 ny],
+      "지역 대응 역할 2 ID": [지역 nx, 지역 ny]
+    }
+  }
+}
+

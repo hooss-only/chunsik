@@ -3,6 +3,7 @@ build/
 
 # secret
 .env
+config.json
 
 # os
 .DS_store
