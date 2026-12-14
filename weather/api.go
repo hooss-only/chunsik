@@ -132,7 +132,7 @@ func (r *universialResponse) getWeather() (Weather, error) {
 		return Weather{}, err
 	}
 
-	weather.Humadity, err = r.getFloatValue("REH")
+	weather.Humidity, err = r.getFloatValue("REH")
 	if err != nil {
 		return Weather{}, err
 	}

@@ -102,7 +102,7 @@ func (bot *Bot) handleWeather(s *discordgo.Session, i *discordgo.InteractionCrea
 		},
 		{
 			Name: "습도",
-			Value: fmt.Sprintf("%.1f%%", weatherData.Humadity),
+			Value: fmt.Sprintf("%.1f%%", weatherData.Humidity),
 			Inline: true,
 		},
 		{
