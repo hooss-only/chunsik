@@ -12,3 +12,11 @@ type Weather struct {
 	WindSpeed		float64
 	Rain
 }
+
+type Forecast struct {
+	Weather
+	TempMax 			float64
+	TempMin 			float64
+	SkyCode 			int
+	ChanceOfRain 	float64
+}
