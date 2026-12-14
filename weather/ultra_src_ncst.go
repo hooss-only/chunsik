@@ -69,6 +69,14 @@ func (c *Client) GetCurrent() (Weather, error) {
 		return Weather{}, err
 	}
 
+	if result.Response.Header.ResultCode != "00" {
+		return Weather{}, fmt.Errorf(
+			"API Result Code: %s (%s)", 
+			result.Response.Header.ResultCode, 
+			result.Response.Header.ResultMsg,
+		)
+	}
+
 	var weather Weather
 
 	for _, item := range result.Response.Body.Items.Item {
