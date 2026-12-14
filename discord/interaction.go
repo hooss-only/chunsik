@@ -52,6 +52,10 @@ func (bot *Bot) handleWeather(s *discordgo.Session, i *discordgo.InteractionCrea
 			Value: "..m/s",
 			Inline: true,
 		},
+		{
+			Name: "1시간 이내 강우 확률",
+			Value: "..%",
+		},
 	}
 
 	embeds := []*discordgo.MessageEmbed {
@@ -85,6 +89,11 @@ func (bot *Bot) handleWeather(s *discordgo.Session, i *discordgo.InteractionCrea
 		return
 	}
 
+	forecastData, err := bot.dependencies.WeatherClient.GetForecast(
+		fp, 
+		weather.GetVilageFcstBaseNow(),
+	)
+
 	fields = []*discordgo.MessageEmbedField{
 		{
 			Name: "온도",
@@ -100,6 +109,10 @@ func (bot *Bot) handleWeather(s *discordgo.Session, i *discordgo.InteractionCrea
 			Name: "풍속",
 			Value: fmt.Sprintf("%.1fm/s", weatherData.WindSpeed),
 			Inline: true,
+		},
+		{
+			Name: "1시간 이내 강우 확률",
+			Value: fmt.Sprintf("%d%%", int(forecastData.ChanceOfRain)),
 		},
 	}
 

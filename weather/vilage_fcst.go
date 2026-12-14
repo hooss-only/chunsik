@@ -56,7 +56,7 @@ func (c *Client) GetForecast(point ForecastPoint, base BaseTime) (Forecast, erro
 	return result.getForecast()
 }
 
-func getVilageFcstBase() BaseTime {
+func GetVilageFcstBaseNow() BaseTime {
 	target := time.Now().In(kst).Add(-12 * time.Minute)
 	hour := target.Hour()
 
