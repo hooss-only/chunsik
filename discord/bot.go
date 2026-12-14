@@ -38,7 +38,7 @@ func (bot *Bot) Start() error {
 			log.Printf("Failed to update custom status: %v", err);
 		}
 
-		if err := bot.registerCommands(bot.config.GuildID); err != nil {
+		if err := bot.registerCommands(); err != nil {
 			log.Printf("Failed to register command: %v", err);
 		}
 	})

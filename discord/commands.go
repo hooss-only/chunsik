@@ -13,11 +13,11 @@ var commands = []*discordgo.ApplicationCommand {
 	},
 }
 
-func (bot *Bot) registerCommands(guildID string) error {
+func (bot *Bot) registerCommands() error {
 	for _, cmd := range commands {
 		registered, err := bot.session.ApplicationCommandCreate(
 			bot.session.State.User.ID,
-			guildID,
+			bot.config.GuildID,
 			cmd,
 		)
 
