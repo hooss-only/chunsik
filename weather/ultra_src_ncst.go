@@ -32,7 +32,7 @@ type ultraSrtNcstItem struct {
   ObsrValue string `json:"obsrValue"`
 }
 
-func (c *Client) GetCurrent() (Weather, error) {
+func (c *Client) GetCurrent(point ForecastPoint) (Weather, error) {
 	params := url.Values{}
 	params.Set("serviceKey", c.apiKey)
 	params.Set("dataType", "JSON")
@@ -44,8 +44,8 @@ func (c *Client) GetCurrent() (Weather, error) {
 	params.Set("base_time", baseTime)
 
 
-	params.Set("nx", "89")
-	params.Set("ny", "90")
+	params.Set("nx", strconv.Itoa(point.Nx))
+	params.Set("ny", strconv.Itoa(point.Ny))
 
 	url := fmt.Sprintf(
 		"%s/getUltraSrtNcst?%s",
@@ -71,9 +71,10 @@ func (c *Client) GetCurrent() (Weather, error) {
 
 	if result.Response.Header.ResultCode != "00" {
 		return Weather{}, fmt.Errorf(
-			"API Result Code: %s (%s)", 
+			"API Result Code: %s (%s) [%s]", 
 			result.Response.Header.ResultCode, 
 			result.Response.Header.ResultMsg,
+			url,
 		)
 	}
 

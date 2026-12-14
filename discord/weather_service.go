@@ -54,7 +54,6 @@ func (bot *Bot) sendWeatherMessageForSubs() error {
 				bot.sendWeatherMessage(member.User)
 			}
 		}
-		fmt.Print("\n")
 	}
 
 	return nil

@@ -1,6 +1,12 @@
 package discord
 
-import "github.com/bwmarrin/discordgo"
+import (
+	"github.com/bwmarrin/discordgo"
+
+	"fmt"
+
+	"chunsik/weather"
+)
 
 func (bot *Bot) getAllMembers()  ([]*discordgo.Member, error) {
 	var result []*discordgo.Member
@@ -20,4 +26,21 @@ func (bot *Bot) getAllMembers()  ([]*discordgo.Member, error) {
 	}
 
 	return result, nil
+}
+
+func (bot *Bot) getForecastPointByMember(member *discordgo.Member) (weather.ForecastPoint, error) {
+	var fp weather.ForecastPoint
+	for _, roleID := range member.Roles {
+		if values, exists := bot.config.Weather.Roles[roleID]; exists {
+			role, _ := bot.session.State.Role(bot.config.GuildID, roleID)
+
+			fp.Nx = values[0]
+			fp.Ny = values[1]
+			fp.Name = role.Name
+			
+			return fp, nil
+		}
+	}
+
+	return fp, fmt.Errorf("The user is not a subscriber")
 }

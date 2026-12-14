@@ -41,10 +41,6 @@ func (bot *Bot) Start() error {
 		if err := bot.registerCommands(bot.config.GuildID); err != nil {
 			log.Printf("Failed to register command: %v", err);
 		}
-		
-		if err := bot.sendWeatherMessageForSubs(); err != nil {
-			log.Printf("Failed to send message: %v", err);
-		}
 	})
 
 	bot.session.AddHandler(bot.handleInteraction)

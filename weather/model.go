@@ -1,5 +1,11 @@
 package weather
 
+type ForecastPoint struct {
+	Nx 		int
+	Ny 		int
+	Name 	string
+}
+
 type Weather struct {
 	Temperature float64
 	Humadity 		float64

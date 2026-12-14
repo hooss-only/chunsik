@@ -20,6 +20,22 @@ func (bot *Bot) handleInteraction(s *discordgo.Session, i *discordgo.Interaction
 }
 
 func (bot *Bot) handleWeather(s *discordgo.Session, i *discordgo.InteractionCreate) {
+	fp, err := bot.getForecastPointByMember(i.Member)
+	if err != nil {
+		content :=  "구독되지 않은 유저입니다."
+		_, err = s.InteractionResponseEdit(
+			i.Interaction,
+			&discordgo.WebhookEdit{
+				Content: &content,
+			},
+		)
+
+		if err != nil {
+			log.Println(err)
+			return
+		}
+	}
+
 	fields := []*discordgo.MessageEmbedField{
 		{
 			Name: "온도",
@@ -40,7 +56,7 @@ func (bot *Bot) handleWeather(s *discordgo.Session, i *discordgo.InteractionCrea
 
 	embeds := []*discordgo.MessageEmbed {
 		{
-			Title: "대구광역시 날씨",
+			Title: fp.Name+" 날씨",
 			Fields: fields,
 			Footer: &discordgo.MessageEmbedFooter{
 				Text: "기상청의 api를 활용하였습니다.",
@@ -48,7 +64,7 @@ func (bot *Bot) handleWeather(s *discordgo.Session, i *discordgo.InteractionCrea
 		},
 	}
 
-	err := s.InteractionRespond(
+	err = s.InteractionRespond(
 		i.Interaction,
 		&discordgo.InteractionResponse{
 			Type: discordgo.InteractionResponseChannelMessageWithSource,
@@ -63,7 +79,7 @@ func (bot *Bot) handleWeather(s *discordgo.Session, i *discordgo.InteractionCrea
 		return
 	}
 
-	weatherData, err := bot.dependencies.WeatherClient.GetCurrent()
+	weatherData, err := bot.dependencies.WeatherClient.GetCurrent(fp)
 	if err != nil {
 		log.Println(err)
 		return
