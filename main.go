@@ -27,9 +27,6 @@ func main() {
 
 	bot := discord.NewBot(
 		discord_session,
-		discord.Config {
-			GuildID: os.Getenv("GUILD_ID"),
-		},
 		discord.Dependencies {
 			WeatherClient: weatherClient,
 		},
