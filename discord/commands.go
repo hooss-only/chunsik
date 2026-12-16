@@ -11,7 +11,7 @@ type Command struct {
 	Handler func(s *discordgo.Session, i *discordgo.InteractionCreate)
 }
 
-func (bot *Bot) AddCommand(cmd Command) {
+func (bot *Bot) addCommand(cmd Command) {
 	bot.Commands = append(bot.Commands, cmd)
 }
 

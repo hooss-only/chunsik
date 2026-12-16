@@ -18,7 +18,7 @@ func (bot *Bot) registerWeather() {
 		Handler: bot.handleWeather,
 	}
 
-	bot.AddCommand(command)
+	bot.addCommand(command)
 }
 
 func (bot *Bot) handleWeather(s *discordgo.Session, i *discordgo.InteractionCreate) {
