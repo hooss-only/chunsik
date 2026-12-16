@@ -14,15 +14,16 @@ type Dependencies struct {
 }
 
 type Bot struct {
-	session *discordgo.Session
-	config Config
-	dependencies Dependencies
+	Session *discordgo.Session
+	Config Config
+	Dependencies Dependencies
+	Commands []Command
 }
 
 func NewBot(session *discordgo.Session, dependencies Dependencies) *Bot {
   return &Bot{
-		session: session,
-		dependencies: dependencies,
+		Session: session,
+		Dependencies: dependencies,
   }
 }
 
@@ -31,21 +32,22 @@ func (bot *Bot) Start() error {
 		return fmt.Errorf("Failed to load config: %v", err);
 	}
 
-	bot.session.AddHandler(func(s *discordgo.Session, r *discordgo.Ready) {
+	bot.Session.AddHandler(func(s *discordgo.Session, r *discordgo.Ready) {
 		log.Printf("Logged in as %s", r.User.Username)
 		
 		if err := s.UpdateCustomStatus("로마는 귀여워"); err != nil {
 			log.Printf("Failed to update custom status: %v", err);
 		}
-
+		
+		bot.registerHandlers()
 		if err := bot.registerCommands(); err != nil {
 			log.Printf("Failed to register command: %v", err);
 		}
 	})
 
-	bot.session.AddHandler(bot.handleInteraction)
+	bot.Session.AddHandler(bot.handleInteraction)
 
-	if err := bot.session.Open(); err != nil {
+	if err := bot.Session.Open(); err != nil {
 		return err
 	}
 

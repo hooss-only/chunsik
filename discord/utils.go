@@ -8,13 +8,13 @@ import (
 	"chunsik/weather"
 )
 
-func (bot *Bot) getAllMembers()  ([]*discordgo.Member, error) {
+func (bot *Bot) GetAllMembers()  ([]*discordgo.Member, error) {
 	var result []*discordgo.Member
 	after := ""
 	limit := 1000 // discord max request limit
 
 	for {
-		members, err := bot.session.GuildMembers(bot.config.GuildID, after, limit)
+		members, err := bot.Session.GuildMembers(bot.Config.GuildID, after, limit)
 		if err != nil {
 			return nil, err
 		}
@@ -28,11 +28,11 @@ func (bot *Bot) getAllMembers()  ([]*discordgo.Member, error) {
 	return result, nil
 }
 
-func (bot *Bot) getForecastPointByMember(member *discordgo.Member) (weather.ForecastPoint, error) {
+func (bot *Bot) GetForecastPointByMember(member *discordgo.Member) (weather.ForecastPoint, error) {
 	var fp weather.ForecastPoint
 	for _, roleID := range member.Roles {
-		if values, exists := bot.config.Weather.Roles[roleID]; exists {
-			role, _ := bot.session.State.Role(bot.config.GuildID, roleID)
+		if values, exists := bot.Config.Weather.Roles[roleID]; exists {
+			role, _ := bot.Session.State.Role(bot.Config.GuildID, roleID)
 
 			fp.Nx = values[0]
 			fp.Ny = values[1]

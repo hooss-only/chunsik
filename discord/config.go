@@ -22,7 +22,7 @@ func (bot *Bot) loadConfig() error {
 	}
 	defer file.Close()
 
-	if err := json.NewDecoder(file).Decode(&bot.config); err != nil {
+	if err := json.NewDecoder(file).Decode(&bot.Config); err != nil {
 		return err
 	}
 
