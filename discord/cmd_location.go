@@ -68,6 +68,11 @@ func (bot *Bot) handleLocation(s *discordgo.Session, i *discordgo.InteractionCre
 	}
 
 	roleID := options[0].StringValue()
+	roleName, err := bot.GetRoleName(roleID)
+	if err != nil {
+		log.Printf("Failed to get role name of %s", roleID)
+		return
+	}
 	
 	if err := s.GuildMemberRoleAdd(i.GuildID, i.Member.User.ID, roleID); err != nil{
 		log.Printf("Failed to add role %s from %s", roleID, i.Member.User.ID)
@@ -88,7 +93,8 @@ func (bot *Bot) handleLocation(s *discordgo.Session, i *discordgo.InteractionCre
 		&discordgo.InteractionResponse{
 			Type: discordgo.InteractionResponseChannelMessageWithSource,
 			Data: &discordgo.InteractionResponseData{
-				Content: "변경되었습니다.",
+				Content: roleName+"로 변경되었습니다.",
+
 			},
 		},
 	)
