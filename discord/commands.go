@@ -34,4 +34,5 @@ func (bot *Bot) registerCommands() error {
 
 func (bot *Bot) registerHandlers() {
 	bot.registerWeather()
+	bot.registerLocation()
 }

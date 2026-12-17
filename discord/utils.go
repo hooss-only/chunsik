@@ -44,3 +44,23 @@ func (bot *Bot) GetForecastPointByMember(member *discordgo.Member) (weather.Fore
 
 	return fp, fmt.Errorf("The user is not a subscriber")
 }
+
+func (bot *Bot) GetRoleName(roleID string) (string, error) {
+	role, err := bot.Session.State.Role(bot.Config.GuildID, roleID)
+	if err == nil {
+		return role.Name, nil
+	}
+
+	roles, err := bot.Session.GuildRoles(bot.Config.GuildID);
+	if err != nil {
+		return "", err
+	}
+
+	for _, r := range roles {
+		if r.ID == roleID {
+			return r.Name, nil
+		}
+	}
+
+	return "", fmt.Errorf("failed to find role: %s", roleID)
+}
