@@ -1,5 +1,11 @@
+<div align="center">
+
+<img src="./chunsik.png" alt="project image" width="150"/>
+
 # Project Chunsik
 한 디코방의 인원들을 위해 열일하는 우리의 춘식이
+
+</div>
 
 ## Feature
 
